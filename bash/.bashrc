@@ -15,6 +15,7 @@ source "$OMARCHY_PATH/default/bash/rc"
 
 # Doom Emacs client aliases
 alias e="emacsclient -c -n -a ''"
+alias emacs="emacsclient -c -n -a ''"
 alias et="emacsclient -t -a ''"
 # add emacs to path
 export PATH="$HOME/.config/emacs/bin:$PATH"
