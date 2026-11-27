@@ -13,6 +13,8 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Make an alias for invoking commands you use constantly
 # alias p='python'
 
+export PATH="$HOME/.config/emacs/bin:$PATH"
+
 # Remove the default 'c' alias for OpenCode
 unalias c 2>/dev/null
 
