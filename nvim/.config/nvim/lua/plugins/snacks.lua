@@ -5,7 +5,14 @@ return {
     scroll = {
       enabled = true,
     },
-
+    dashboard = {
+      sections = {
+        { padding = 1 }, -- Top spacer lines above LUKEVIM
+        { section = "header" },
+        { section = "keys", gap = 1, padding = 1 },
+        { section = "startup" },
+      },
+    },
     -- Disable automatic highlighting of word occurrences under the cursor
     words = {
       enabled = false,
