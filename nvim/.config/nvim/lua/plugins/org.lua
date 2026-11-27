@@ -7,26 +7,26 @@ return {
     opts = {
       org_directory = "~/Notes",
       agenda_files = {
-        "~/Notes/inbox.org",
+        "~/Notes/refile.org",
         "~/Notes/**/*.org", -- normally it points at a specific semester but for now let's leave it like this to make it easier to sync wiht orgzly
         "~/Notes/phonerefile.org",
       },
-      default_notes_file = "~/Notes/inbox.org",
-      todo_keywords = { "TODO", "NEXT", "WAIT", "|", "DONE", "CANCELLED" },
+      default_notes_file = "~/Notes/refile.org",
+      todo_keywords = { "TODO", "WAIT", "|", "DONE", "CANCELLED" },
       notifications = {
         enabled = false,
       },
       capture = {
         templates = {
           t = {
-            description = "Task / Inbox",
+            description = "Task / Refile",
             template = "* TODO %?\n  DEADLINE: %^t",
-            target = "~/Notes/inbox.org",
+            target = "~/Notes/refile.org",
           },
           n = {
             description = "Quick Note",
             template = "* %?\n  %U",
-            target = "~/Notes/inbox.org",
+            target = "~/Notes/refile.org",
           },
           a = {
             description = "Análisis",
