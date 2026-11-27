@@ -13,6 +13,10 @@ source "$OMARCHY_PATH/default/bash/rc"
 # Make an alias for invoking commands you use constantly
 # alias p='python'
 
+# Doom Emacs client aliases
+alias e="emacsclient -c -n -a ''"
+alias et="emacsclient -t -a ''"
+# add emacs to path
 export PATH="$HOME/.config/emacs/bin:$PATH"
 
 # Remove the default 'c' alias for OpenCode
@@ -39,6 +43,9 @@ alias obsync='~/.local/bin/obsidian-backup.sh'
 # alias ytplaylist='yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-metadata --embed-thumbnail --convert-thumbnails jpg --ppa "ThumbnailsConvertor+FFmpeg_o:-vf crop=in_h:in_h" --download-archive "~/Music/yt-archive.txt" -o "~/Music/%(playlist)s/%(playlist_index)02d - %(title)s.%(ext)s"'
 # # Download a YouTube Music Album with square album art
 # alias ytalbum='yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-metadata --embed-thumbnail --convert-thumbnails jpg --ppa "ThumbnailsConvertor+FFmpeg_o:-vf crop=in_h:in_h" -o "~/Music/%(album_artist,artist)s/%(album,playlist)s/%(playlist_index)02d - %(title)s.%(ext)s"'
+
+# Start a http-server to run html files
+alias server="xdg-open"
 
 # Download a single YouTube Music song
 alias ytsong='yt-dlp -x --audio-format mp3 --audio-quality 0 --embed-metadata --embed-thumbnail --convert-thumbnails jpg -o "~/Music/%(artist)s - %(title)s.%(ext)s"'
