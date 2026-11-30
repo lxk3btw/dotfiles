@@ -42,6 +42,8 @@ hl.unbind("SUPER + A")
 hl.unbind("SUPER + SHIFT + A")
 hl.unbind("SUPER + D")
 hl.unbind("SUPER + SHIFT + D")
+hl.unbind("SUPER + N")
+hl.unbind("SUPER + SHIFT + N")
 
 -- -----------------------------------------------------------------------------
 -- 2. APPLICATION & SCRIPT BINDINGS (o.bind)
@@ -56,7 +58,6 @@ o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", [[uwsm-app -- nautilus -
 -- Apps & Webapps
 o.bind("SUPER + B", "Zen Browser", "uwsm-app -- zen-browser")
 o.bind("SUPER + SHIFT + B", "Zen Browser (private)", "uwsm-app -- zen-browser --private-window")
-o.bind("SUPER + N", "Editor", "omarchy-launch-editor")
 o.bind("SUPER + O", "Obsidian", [[omarchy-launch-or-focus ^obsidian$ "uwsm-app -- obsidian -disable-gpu --enable-wayland-ime"]])
 
 -- Launchers & System Utilities
@@ -103,6 +104,7 @@ hl.bind("SUPER + E", hl.dsp.focus({ workspace = "name:E" }))
 hl.bind("SUPER + Q", hl.dsp.focus({ workspace = "name:Q" }))
 hl.bind("SUPER + A", hl.dsp.focus({ workspace = "name:A" }))
 hl.bind("SUPER + D", hl.dsp.focus({ workspace = "name:D" }))
+hl.bind("SUPER + N", hl.dsp.focus({ workspace = "name:N" }))
 
 -- Move active window to custom named workspaces
 hl.bind("SUPER + SHIFT + M", hl.dsp.window.move({ workspace = "name:M" }))
@@ -112,6 +114,7 @@ hl.bind("SUPER + SHIFT + U", hl.dsp.window.move({ workspace = "name:U" }))
 hl.bind("SUPER + SHIFT + Y", hl.dsp.window.move({ workspace = "name:Y" }))
 hl.bind("SUPER + SHIFT + E", hl.dsp.window.move({ workspace = "name:E" }))
 hl.bind("SUPER + SHIFT + Q", hl.dsp.window.move({ workspace = "name:Q" }))
+hl.bind("SUPER + SHIFT + N", hl.dsp.window.move({ workspace = "name:N" }))
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
@@ -126,4 +129,3 @@ o.bind("SUPER + ALT + E", "Display Min (1200p 60Hz + Power Saver)", "min")
 
 -- Workspace Session Launcher
 o.bind("SUPER + ALT + W", "Launch Startup Apps", "startup")
-

@@ -21,9 +21,9 @@ hl.config({
     rounding = 9,
 
     --- OPACITY SETTINGS ---
-    active_opacity = 0.94,
-    inactive_opacity = 0.94,
-    fullscreen_opacity = 1.0,
+    -- active_opacity = 0.94,
+    -- inactive_opacity = 0.94,
+    -- fullscreen_opacity = 1.0,
 
     --- BLUR SETTINGS ---
     -- blur = {
