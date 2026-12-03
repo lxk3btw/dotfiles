@@ -58,7 +58,7 @@ o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", [[uwsm-app -- nautilus -
 -- Apps & Webapps
 o.bind("SUPER + B", "Zen Browser", "uwsm-app -- zen-browser")
 o.bind("SUPER + SHIFT + B", "Zen Browser (private)", "uwsm-app -- zen-browser --private-window")
-o.bind("SUPER + O", "Obsidian", [[omarchy-launch-or-focus ^obsidian$ "uwsm-app -- obsidian -disable-gpu --enable-wayland-ime"]])
+-- o.bind("SUPER + O", "Obsidian", [[omarchy-launch-or-focus ^obsidian$ "uwsm-app -- obsidian -disable-gpu --enable-wayland-ime"]])
 
 -- Launchers & System Utilities
 hl.bind("SUPER + S", hl.dsp.layout("togglesplit"))
@@ -112,8 +112,8 @@ hl.bind("SUPER + SHIFT + G", hl.dsp.window.move({ workspace = "name:G" }))
 hl.bind("SUPER + SHIFT + U", hl.dsp.window.move({ workspace = "name:U" }))
 -- hl.bind("SUPER + SHIFT + I", hl.dsp.window.move({ workspace = "name:I" }))
 hl.bind("SUPER + SHIFT + Y", hl.dsp.window.move({ workspace = "name:Y" }))
-hl.bind("SUPER + SHIFT + E", hl.dsp.window.move({ workspace = "name:E" }))
 hl.bind("SUPER + SHIFT + Q", hl.dsp.window.move({ workspace = "name:Q" }))
+hl.bind("SUPER + SHIFT + E", hl.dsp.window.move({ workspace = "name:E" }))
 hl.bind("SUPER + SHIFT + N", hl.dsp.window.move({ workspace = "name:N" }))
 
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.

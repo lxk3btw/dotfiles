@@ -19,9 +19,6 @@ launch_in_ws "2" "1.0" uwsm-app -- ghostty -e tmux new-session -A -s main
 # 3 -> Gemini FIEC Web App (reemplaza YOUR_GEMINI_FIEC_URL con la URL real)
 launch_in_ws "3" "2.0" omarchy-launch-webapp "https://gemini.google.com/u/3/app/409f8dfff1442279?pageId=none"
 
-# Y -> Anki
-launch_in_ws "name:Y" "4.0" uwsm-app -- anki
-
 # N -> Doom Emacs GUI (conectado al daemon)
 launch_in_ws "name:N" "2.0" emacsclient -c -n -a ""
 
@@ -33,6 +30,9 @@ launch_in_ws "name:G" "2.0" omarchy-launch-webapp https://web.whatsapp.com
 
 # U -> Google Calendar Web App
 launch_in_ws "name:U" "2.0" omarchy-launch-webapp https://calendar.google.com
+
+# Y -> Anki
+launch_in_ws "name:Y" "4.0" uwsm-app -- anki
 
 # Regresar el foco al workspace 1 al finalizar
 hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = "1" }))' >/dev/null
