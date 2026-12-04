@@ -1,0 +1,8 @@
+geekbench
+libcs50
+osu-lazer-bin
+ryujinx-bin
+shtool
+sioyek-dev
+spicetify-bin
+zotero
