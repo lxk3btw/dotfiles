@@ -150,8 +150,6 @@ mpd
 mpv
 mpv-mpris
 mupdf
-nautilus
-nautilus-python
 networkmanager
 noto-fonts
 noto-fonts-cjk
