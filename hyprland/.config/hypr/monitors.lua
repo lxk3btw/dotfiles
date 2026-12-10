@@ -1,8 +1,8 @@
--- BEGIN hyprmoncfg wake settings
--- Shared with Omarchy while hyprmoncfg manages displays.
+-- Laptop panel: native resolution at 120 Hz with a readable scale.
+-- Station's Displays tab writes its own managed block below this; keep this line
+-- outside that block so the panel never falls back to 60 Hz or scale 1.
 hl.monitor({ output = "eDP-1", mode = "2880x1800@120", position = "0x0", scale = 2 })
--- hl.monitor({ output = "eDP-1", mode = "highrr", position = "0x0", scale = 1.75 })
--- END hyprmoncfg wake settings
+
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
 -- List current monitors and supported resolutions with: hyprctl monitors all
 

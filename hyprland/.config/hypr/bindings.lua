@@ -52,8 +52,8 @@ hl.unbind("SUPER + SHIFT + N")
 o.bind("SUPER + SHIFT + S", "Toggle layout (Scrolling/Normal)", "omarchy-hyprland-workspace-layout-toggle")
 o.bind("SUPER + SHIFT + K", "Show keybindings", "omarchy-menu-keybindings")
 o.bind("SUPER + RETURN", "Terminal", [[uwsm-app -- xdg-terminal-exec --dir="$(omarchy-cmd-terminal-cwd)"]])
-o.bind("SUPER + SHIFT + F", "File manager", "uwsm-app -- nautilus --new-window")
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", [[uwsm-app -- nautilus --new-window "$(omarchy-cmd-terminal-cwd)"]])
+o.bind("SUPER + SHIFT + F", "File manager", "uwsm-app -- folio")
+o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", [[uwsm-app -- folio "$(omarchy-cmd-terminal-cwd)"]])
 
 -- Apps & Webapps
 o.bind("SUPER + B", "Zen Browser", "uwsm-app -- zen-browser")
