@@ -5,7 +5,7 @@ return {
       providers = {
         -- Demote Copilot so LSP, Org, snippets, and path completions always rank first
         copilot = {
-          score_offset = -100,
+          score_offset = 100,
         },
       },
     },
