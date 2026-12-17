@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Focus rmpc's Search tab on the "Any Tag" input with a clean slate.
+# Invoked from rmpc keybind F via ExternalCommand; rmpc passes its PID env.
+set -euo pipefail
+[[ -n ${PID:-} ]] || exit 0
+rmpc remote --pid "$PID" switchtab Search
+# If the results column has focus, go back to the search form.
+rmpc remote --pid "$PID" keybind h
+# Bottom lands on the Reset button; confirm it to reset every field and clear results.
+rmpc remote --pid "$PID" keybind G
+rmpc remote --pid "$PID" keybind '<CR>'
+# gg selects the first field (Any Tag) and FocusInput starts typing immediately.
+# (gg is the built-in Top binding; our config's single g stays ambiguous with it.)
+rmpc remote --pid "$PID" keybind gg
+rmpc remote --pid "$PID" keybind i

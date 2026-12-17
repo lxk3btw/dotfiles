@@ -42,7 +42,10 @@
             "5":       SwitchToTab("Library"),
             "6":       SwitchToTab("Search"),
             "7":       SwitchToTab("Lyrics"),
-            "F":       SwitchToTab("Search"),
+            "F":       ExternalCommand(
+                command: ["~/.local/bin/rmpc-search-focus"],
+                description: Some("Search tab: clear previous search and focus Any Tag"),
+            ),
             "q":       Quit,
             ">":       NextTrack,
             "p":       TogglePause,
@@ -92,6 +95,7 @@
             "<Esc>":     Close,
             "<C-k>":      MoveUp,
             "D":         Delete,
+            "L":         Save(kind: Playlist(name: "Liked", all: false, duplicates_strategy: NonDuplicate)),
         },
         queue: {
             "D":       DeleteAll,
@@ -115,7 +119,10 @@
         ],
     ),
     artists: (
-        album_display_mode: SplitByDate,
+        // NameOnly merges same-titled album groups per artist, so every single
+        // (ALBUM=Singles, varying DATE) shows as one "Singles" entry instead of
+        // one entry per year. Album ordering stays chronological via Date.
+        album_display_mode: NameOnly,
         album_sort_by: Date,
     ),
     current_song: (
