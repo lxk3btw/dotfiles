@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Open rmpc's Liked playlist in the Playlists tab without queueing anything.
+# Invoked from rmpc keybind L via ExternalCommand; rmpc passes its PID env.
+set -euo pipefail
+[[ -n ${PID:-} ]] || exit 0
+
+remote() { rmpc remote --pid "$PID" "$@"; }
+
+# PlaylistsPane sorts playlist names case-insensitively (ignoring a leading "The ").
+# Compute Liked's row so adding/renaming other playlists does not break this.
+playlist_dir="${XDG_DATA_HOME:-$HOME/.local/share}/mpd/playlists"
+index=$(
+    find "$playlist_dir" -maxdepth 1 -type f -name '*.m3u' -printf '%f\n' 2>/dev/null \
+        | sed 's/\.m3u$//' \
+        | python3 -c '
+import sys
+names = [line.rstrip("\n") for line in sys.stdin if line.rstrip("\n")]
+def sort_key(name):
+    s = name[4:] if name[:4] in ("THE ", "the ", "The ") else name
+    return s.casefold()
+names.sort(key=sort_key)
+try:
+    print(names.index("Liked"))
+except ValueError:
+    pass
+'
+)
+
+remote switchtab Playlists
+# Wait until rmpc has switched tabs and fetched the playlist list.
+for _ in {1..40}; do
+    tab=$(rmpc remote --pid "$PID" query activetab 2>/dev/null || true)
+    [[ $tab == *'"Playlists"'* ]] && break
+    sleep 0.05
+done
+sleep 0.25
+# Go back to the playlist list if another playlist was open, then to the top row.
+remote keybind h
+sleep 0.03
+# Use gg (not single g) to jump to the top; single g is ambiguous with the gg prefix.
+remote keybind gg
+sleep 0.03
+for ((i = 0; i < ${index:-0}; i++)); do
+    remote keybind j
+    sleep 0.03
+done
+if [[ -n $index ]]; then
+    remote keybind '<CR>'
+fi
