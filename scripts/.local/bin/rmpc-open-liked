@@ -31,9 +31,9 @@ remote switchtab Playlists
 for _ in {1..40}; do
     tab=$(rmpc remote --pid "$PID" query activetab 2>/dev/null || true)
     [[ $tab == *'"Playlists"'* ]] && break
-    sleep 0.05
+    sleep 0.03
 done
-sleep 0.25
+sleep 0.03
 # Go back to the playlist list if another playlist was open, then to the top row.
 remote keybind h
 sleep 0.03
