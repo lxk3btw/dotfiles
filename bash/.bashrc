@@ -68,6 +68,16 @@ function y() {
 	rm -f -- "$tmp"
 }
 
+# Start rmpc with every "Liked" song queued in random order when MPD's queue
+# is empty. A non-empty queue (e.g. music already playing) is left untouched.
+# `rmpc <args>` (remote, queue, play, ...) passes straight through.
+rmpc() {
+	if (( $# == 0 )); then
+		~/.local/bin/rmpc-liked-queue
+	fi
+	command rmpc "$@"
+}
+
 . "$HOME/.local/share/../bin/env"
 . "$HOME/.cargo/env"
 
