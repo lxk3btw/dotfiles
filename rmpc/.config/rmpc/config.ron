@@ -15,7 +15,6 @@
     status_update_interval_ms: 1000,
     select_current_song_on_change: true,
     ignore_leading_the: true,
-    directories_sort: SortFormat(group_by_type: true, reverse: false),
     lyrics_dir: "~/Music",
     enable_lyrics_index: true,
     album_art: (
@@ -39,12 +38,15 @@
             "2":       SwitchToTab("Albums"),
             "3":       SwitchToTab("Artists"),
             "4":       SwitchToTab("Playlists"),
-            "5":       SwitchToTab("Library"),
-            "6":       SwitchToTab("Search"),
-            "7":       SwitchToTab("Lyrics"),
+            "5":       SwitchToTab("Search"),
+            "6":       SwitchToTab("Lyrics"),
             "F":       ExternalCommand(
                 command: ["~/.local/bin/rmpc-search-focus"],
                 description: Some("Search tab: clear previous search and focus Any Tag"),
+            ),
+            "L":       ExternalCommand(
+                command: ["~/.local/bin/rmpc-open-liked"],
+                description: Some("Open the Liked playlist without queueing"),
             ),
             "q":       Quit,
             ">":       NextTrack,
@@ -73,7 +75,6 @@
             "<C-w>k":    PaneUp,
             "<C-w>j":    PaneDown,
             "<C-h>":     PaneLeft,
-            "<C-l>":     PaneRight,
             "<C-u>":     UpHalf,
             "N":         PreviousResult,
             "a":         Add,
@@ -95,7 +96,7 @@
             "<Esc>":     Close,
             "<C-k>":      MoveUp,
             "D":         Delete,
-            "L":         Save(kind: Playlist(name: "Liked", all: false, duplicates_strategy: NonDuplicate)),
+            "<C-l>":     Save(kind: Playlist(name: "Liked", all: false, duplicates_strategy: NonDuplicate)),
         },
         queue: {
             "D":       DeleteAll,
@@ -129,7 +130,6 @@
         format: "{title}\n{artist}\n{album}",
         align: Center,
     ),
-    // Customize tabs here
     // Customize tabs here
     tabs: [
         (
@@ -173,10 +173,6 @@
                 direction: Horizontal,
                 panes: [(size: "100%", borders: "ALL", pane: Pane(Playlists))],
             ),
-        ),
-        (
-            name: "Library",
-            pane: Pane(Directories),
         ),
         (
             name: "Search",
