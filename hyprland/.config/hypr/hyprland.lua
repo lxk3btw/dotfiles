@@ -27,3 +27,14 @@ require("default.hypr.toggles")
 
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
+
+-- Blur strength behind transparent windows (e.g. Ghostty). This runs after
+-- the toggles because Omarchy's Glassy bar toggle resets blur to size 4 / passes 2.
+hl.config({
+  decoration = {
+    blur = {
+      size = 6,
+      passes = 3,
+    },
+  },
+})

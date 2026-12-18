@@ -46,4 +46,6 @@ async-backend = epoll
 # background-opacity = 0.85
 # background-blur = 15
 background-opacity = 0.35
-background-blur = 15
+# GTK 4.24+ only asks Hyprland to blur behind the window when CSS has a
+# backdrop-filter. Ghostty's own background-blur doesn't reach Hyprland.
+gtk-custom-css = /usr/share/omarchy/default/gtk/glass.css
