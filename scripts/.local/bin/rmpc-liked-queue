@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Give rmpc a ready-made queue: if MPD's queue is empty, load the whole "Liked"
-# playlist and shuffle it, so a fresh rmpc session starts with every liked song
-# in random order. A non-empty queue is left untouched, so opening rmpc never
-# interrupts whatever is playing.
+# Give rmpc a ready-made queue: on the first rmpc open of a boot/login session,
+# or whenever MPD's queue is empty, load the whole "Liked" playlist and shuffle
+# it. A restored queue is replaced on first open only when MPD is not actively
+# playing, so opening rmpc never interrupts music that is already playing.
+#
+# MPD restores its queue across restarts via its state_file, so "fresh boot" is
+# tracked with a marker instead of assuming the queue starts empty.
 #
 # rmpc 0.11 has no shuffle command, so this talks the MPD protocol directly
 # instead of shelling out to rmpc once per step.
 #
-# Called from the `rmpc` wrapper in ~/.bashrc; safe to run by hand any time.
+# Called from the `rmpc` wrapper in ~/.local/bin; safe to run by hand any time.
 set -euo pipefail
 
 playlist=${LIKED_PLAYLIST:-Liked}
@@ -38,10 +41,29 @@ mpd() {
     return 1
 }
 
+boot_id=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || true)
+marker="${XDG_RUNTIME_DIR:-/tmp}/rmpc-liked-queue-seen-${UID}-${boot_id:-0}"
+first_open=1
+[[ -f $marker ]] && first_open=0
+
 status=$(mpd status) || exit 0
 queued=$(sed -n 's/^playlistlength: //p' <<<"$status")
-[[ ${queued:-0} -eq 0 ]] || exit 0
+state=$(sed -n 's/^state: //p' <<<"$status")
+queued=${queued:-0}
 
-mpd clear >/dev/null || exit 0
-mpd "load \"${playlist}\"" >/dev/null || exit 0
-mpd shuffle >/dev/null || exit 0
+should_queue=0
+if (( queued == 0 )); then
+    should_queue=1
+elif (( first_open == 1 )) && [[ $state != play ]]; then
+    should_queue=1
+fi
+
+if (( should_queue == 1 )); then
+    mpd clear >/dev/null || exit 0
+    mpd "load \"${playlist}\"" >/dev/null || exit 0
+    mpd shuffle >/dev/null || exit 0
+fi
+
+# Remember that this boot's first rmpc open has been handled. Failures above
+# exit before this line, so the next open retries.
+printf '%s\n' "$boot_id" > "$marker" 2>/dev/null || true

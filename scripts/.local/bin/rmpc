@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Universal rmpc entrypoint. ~/.local/bin precedes /usr/bin in PATH, so this
+# shadows /usr/bin/rmpc for interactive shells, tmux popups, and other launchers.
+# A plain `rmpc` seeds/shuffles the queue when appropriate; commands with
+# arguments (remote, queue, play, update, ...) pass straight through.
+set -euo pipefail
+
+if (( $# == 0 )); then
+    "$HOME/.local/bin/rmpc-liked-queue" || true
+fi
+exec /usr/bin/rmpc "$@"
