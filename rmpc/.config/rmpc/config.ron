@@ -48,6 +48,10 @@
                 command: ["~/.local/bin/rmpc-open-liked"],
                 description: Some("Open the Liked playlist without queueing"),
             ),
+            "<C-l>":    ExternalCommand(
+                command: ["~/.local/bin/rmpc-toggle-liked"],
+                description: Some("Toggle selected song(s) in the Liked playlist"),
+            ),
             "q":       Quit,
             ">":       NextTrack,
             "p":       TogglePause,
@@ -96,7 +100,6 @@
             "<Esc>":     Close,
             "<C-k>":      MoveUp,
             "D":         Delete,
-            "<C-l>":     Save(kind: Playlist(name: "Liked", all: false, duplicates_strategy: NonDuplicate)),
         },
         queue: {
             "D":       DeleteAll,

@@ -52,13 +52,30 @@
                 highlighted_item_style: (fg: "#191724", modifiers: "Bold"),
                 default: (kind: Property(Filename), style: (fg: "#6e6a86"),)
             ),
-            width: "50%",
+            width: "45%",
+        ),
+        (
+            // Blood-red line to the right of the song name for songs that are
+            // NOT in the "Liked" playlist. rmpc-liked-sync.service keeps the
+            // "liked" MPD sticker in sync with the playlist.
+            prop: (kind: Transform(Replace(
+                content: (kind: Sticker("liked")),
+                replacements: [
+                    (match: "1", replace: (kind: Text(""))),
+                    (match: "󰋕", replace: (kind: Text(""))),
+                ]
+            )),
+                default: (kind: Text("▎"), style: (fg: "#eb6f92", modifiers: "Bold"))
+            ),
+            label: "",
+            width: "2",
+            alignment: Right,
         ),
         (
             prop: (kind: Property(Artist), style: (fg: "#ebbcba"),
                 default: (kind: Text("Unknown Artist"), style: (fg: "#908caa"))
             ),
-            width: "45%",
+            width: "43%",
         ),
         (
             prop: (kind: Property(Duration), style: (fg: "#f6c177")),

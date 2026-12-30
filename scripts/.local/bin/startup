@@ -19,11 +19,11 @@ launch_in_ws "2" "1.0" uwsm-app -- ghostty -e tmux new-session -A -s main
 # 3 -> Gemini FIEC Web App (reemplaza YOUR_GEMINI_FIEC_URL con la URL real)
 launch_in_ws "3" "2.0" omarchy-launch-webapp "https://gemini.google.com/u/3/app/409f8dfff1442279?pageId=none"
 
-# N -> Doom Emacs GUI (conectado al daemon)
-launch_in_ws "name:N" "2.0" emacsclient -c -n -a ""
+# N -> Doom Emacs GUI (conectado al daemon) abriendo planMunich.org
+launch_in_ws "name:N" "2.0" emacsclient -c -n -a "" /home/lxk3/Notes/planMunich.org
 
-# M -> Spotify (Wayland nativo para respetar el scale 1.75)
-launch_in_ws "name:M" "2.0" uwsm-app -- spotify --enable-features=UseOzonePlatform --ozone-platform=wayland
+# M -> rmpc (cliente MPD en terminal)
+launch_in_ws "name:M" "2.0" uwsm-app -- ghostty -e rmpc
 
 # G -> WhatsApp Web App (Chromium tarda en cold boot)
 launch_in_ws "name:G" "2.0" omarchy-launch-webapp https://web.whatsapp.com

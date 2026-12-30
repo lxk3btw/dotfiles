@@ -1,0 +1,13 @@
+[Unit]
+Description=Sync rmpc Liked playlist membership to MPD stickers
+After=mpd.service
+Wants=mpd.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.local/bin/rmpc-liked-sync
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

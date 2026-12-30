@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Toggle selected rmpc song(s) in the Liked playlist.
+
+Invoked from rmpc keybind <C-l> via ExternalCommand. Songs already in the
+Liked playlist are removed (disliked); songs not in it are added.
+"""
+
+import os
+import socket
+import sys
+
+PLAYLIST = os.environ.get("RMPC_LIKED_PLAYLIST", "Liked")
+HOST = os.environ.get("MPD_HOST", "127.0.0.1")
+PASSWORD = None
+if "@" in HOST:
+    PASSWORD, HOST = HOST.split("@", 1)
+PORT = int(os.environ.get("MPD_PORT", "6600"))
+
+
+class MpdError(Exception):
+    pass
+
+
+def quote(arg: str) -> str:
+    return '"' + arg.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+class Mpd:
+    def __init__(self, host: str, port: int):
+        self.sock = socket.create_connection((host, port), timeout=5)
+        self.sock.settimeout(5)
+        self.file = self.sock.makefile("rwb", buffering=0)
+        greeting = self.file.readline().decode("utf-8", "replace")
+        if not greeting.startswith("OK MPD "):
+            raise MpdError(f"unexpected MPD greeting: {greeting!r}")
+        if PASSWORD is not None:
+            self.command("password", PASSWORD)
+
+    def close(self):
+        try:
+            self.file.close()
+        finally:
+            self.sock.close()
+
+    def command(self, *args: str) -> list[str]:
+        line = " ".join([args[0], *[quote(arg) for arg in args[1:]]]) + "\n"
+        self.file.write(line.encode("utf-8"))
+        result = []
+        while True:
+            raw = self.file.readline()
+            if not raw:
+                raise MpdError("MPD closed the connection")
+            text = raw.decode("utf-8", "replace").rstrip("\r\n")
+            if text == "OK":
+                return result
+            if text.startswith("ACK"):
+                raise MpdError(text)
+            result.append(text)
+
+
+def main() -> int:
+    selected = [line for line in os.environ.get("SELECTED_SONGS", "").splitlines() if line]
+    if not selected:
+        return 0
+
+    # Preserve selection order while avoiding duplicate work.
+    selected = list(dict.fromkeys(selected))
+
+    mpd = Mpd(HOST, PORT)
+    try:
+        try:
+            lines = mpd.command("listplaylist", PLAYLIST)
+        except MpdError as err:
+            if "No such playlist" not in str(err):
+                raise
+            lines = []
+
+        playlist_uris = [
+            line[len("file: "):] for line in lines if line.startswith("file: ")
+        ]
+        playlist_set = set(playlist_uris)
+
+        to_remove = [uri for uri in selected if uri in playlist_set]
+        to_add = [uri for uri in selected if uri not in playlist_set]
+
+        if to_remove:
+            remove_set = set(to_remove)
+            positions = [
+                pos for pos, uri in enumerate(playlist_uris) if uri in remove_set
+            ]
+            for pos in reversed(positions):
+                mpd.command("playlistdelete", PLAYLIST, str(pos))
+
+        for uri in to_add:
+            mpd.command("playlistadd", PLAYLIST, uri)
+    finally:
+        mpd.close()
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, MpdError):
+        sys.exit(1)

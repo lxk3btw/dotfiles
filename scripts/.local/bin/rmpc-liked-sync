@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Keep MPD song stickers in sync with the Liked playlist.
+
+rmpc uses the `liked` sticker to track playlist membership (unliked songs show
+a marker in the queue). The Liked playlist stays the source of truth: this
+daemon reconciles stickers with playlist membership on startup, on MPD
+stored_playlist/database events, and when the playlist file is edited outside
+of MPD.
+"""
+
+import os
+import select
+import socket
+import sys
+import time
+
+PLAYLIST = os.environ.get("RMPC_LIKED_PLAYLIST", "Liked")
+STICKER = os.environ.get("RMPC_LIKED_STICKER", "liked")
+VALUE = os.environ.get("RMPC_LIKED_STICKER_VALUE", "1")
+MISSING_LOGGED: set[str] = set()
+
+_data_home = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+PLAYLIST_FILE = os.path.join(_data_home, "mpd", "playlists", f"{PLAYLIST}.m3u")
+
+HOST = os.environ.get("MPD_HOST", "127.0.0.1")
+PASSWORD = None
+if "@" in HOST:
+    PASSWORD, HOST = HOST.split("@", 1)
+PORT = int(os.environ.get("MPD_PORT", "6600"))
+
+
+class MpdError(Exception):
+    pass
+
+
+def quote(arg: str) -> str:
+    return '"' + arg.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def log(message: str) -> None:
+    print(f"rmpc-liked-sync: {message}", file=sys.stderr, flush=True)
+
+
+class Mpd:
+    def __init__(self, host: str, port: int):
+        self.sock = socket.create_connection((host, port), timeout=5)
+        self.sock.settimeout(None)
+        self.file = self.sock.makefile("rwb", buffering=0)
+        self.idling = False
+        greeting = self.file.readline().decode("utf-8", "replace")
+        if not greeting.startswith("OK MPD "):
+            raise MpdError(f"unexpected MPD greeting: {greeting!r}")
+        if PASSWORD is not None:
+            self.command("password", PASSWORD)
+
+    def close(self):
+        try:
+            self.file.close()
+        finally:
+            self.sock.close()
+
+    def _readline(self) -> str:
+        raw = self.file.readline()
+        if not raw:
+            raise MpdError("MPD closed the connection")
+        return raw.decode("utf-8", "replace").rstrip("\r\n")
+
+    def _read_response(self) -> list[str]:
+        result = []
+        while True:
+            text = self._readline()
+            if text == "OK":
+                return result
+            if text.startswith("ACK"):
+                raise MpdError(text)
+            result.append(text)
+
+    def command(self, *args: str) -> list[str]:
+        line = " ".join([args[0], *[quote(arg) for arg in args[1:]]]) + "\n"
+        self.file.write(line.encode("utf-8"))
+        return self._read_response()
+
+    def idle_start(self, *subsystems: str) -> None:
+        self.file.write(("idle " + " ".join(subsystems) + "\n").encode("utf-8"))
+        self.idling = True
+
+    def idle_wait(self, timeout: float) -> list[str] | None:
+        readable, _, _ = select.select([self.sock], [], [], timeout)
+        if not readable:
+            return None
+        events = self._read_response()
+        self.idling = False
+        return events
+
+    def idle_stop(self) -> list[str]:
+        if not self.idling:
+            return []
+        self.file.write(b"noidle\n")
+        events = self._read_response()
+        self.idling = False
+        return events
+
+
+def playlist_signature():
+    try:
+        st = os.stat(PLAYLIST_FILE)
+    except OSError:
+        return None
+    return (st.st_ino, st.st_mtime_ns, st.st_size)
+
+
+def parse_stickers(lines: list[str]) -> dict[str, str]:
+    stickers: dict[str, str] = {}
+    current = None
+    prefix = f"{STICKER}="
+    for line in lines:
+        if line.startswith("file: "):
+            current = line[len("file: "):]
+        elif line.startswith("sticker: ") and current is not None:
+            sticker = line[len("sticker: "):]
+            if sticker.startswith(prefix):
+                stickers[current] = sticker[len(prefix):]
+    return stickers
+
+
+def sync(mpd: Mpd) -> None:
+    try:
+        playlist_lines = mpd.command("listplaylist", PLAYLIST)
+    except MpdError as err:
+        if "No such playlist" not in str(err):
+            raise
+        playlist_lines = []
+
+    in_playlist = {
+        line[len("file: "):] for line in playlist_lines if line.startswith("file: ")
+    }
+
+    sticker_lines = mpd.command("sticker", "find", "song", "", STICKER)
+    tagged = parse_stickers(sticker_lines)
+
+    added = sorted(in_playlist - tagged.keys())
+    updated = sorted(
+        uri for uri in in_playlist & tagged.keys() if tagged[uri] != VALUE
+    )
+    removed = sorted(tagged.keys() - in_playlist)
+
+    applied_added = applied_updated = applied_removed = 0
+
+    for uri in added + updated:
+        try:
+            mpd.command("sticker", "set", "song", uri, STICKER, VALUE)
+            MISSING_LOGGED.discard(uri)
+            if uri in added:
+                applied_added += 1
+            else:
+                applied_updated += 1
+        except MpdError as err:
+            if "No such song" in str(err):
+                if uri not in MISSING_LOGGED:
+                    MISSING_LOGGED.add(uri)
+                    log(f"skipping {uri!r}: not in the music database")
+            else:
+                log(f"could not mark {uri!r} as liked: {err}")
+
+    for uri in removed:
+        try:
+            mpd.command("sticker", "delete", "song", uri, STICKER)
+            MISSING_LOGGED.discard(uri)
+            applied_removed += 1
+        except MpdError as err:
+            if "No such song" not in str(err):
+                log(f"could not clear liked marker for {uri!r}: {err}")
+
+    if applied_added or applied_updated or applied_removed:
+        log(
+            f"synced {PLAYLIST!r}: "
+            f"+{applied_added} ~{applied_updated} -{applied_removed}"
+        )
+
+
+def main() -> None:
+    mpd = None
+    while True:
+        try:
+            mpd = Mpd(HOST, PORT)
+            sync(mpd)
+            signature = playlist_signature()
+            mpd.idle_start("stored_playlist", "database")
+
+            while True:
+                events = mpd.idle_wait(1.0)
+                current_signature = playlist_signature()
+
+                if events is not None:
+                    if events:
+                        sync(mpd)
+                    mpd.idle_start("stored_playlist", "database")
+                    signature = current_signature
+                elif current_signature != signature:
+                    mpd.idle_stop()
+                    sync(mpd)
+                    mpd.idle_start("stored_playlist", "database")
+                    signature = current_signature
+        except (OSError, MpdError) as err:
+            if mpd is not None:
+                mpd.close()
+                mpd = None
+            log(f"MPD unavailable ({err}); retrying in 2s")
+            time.sleep(2)
+
+
+if __name__ == "__main__":
+    main()
